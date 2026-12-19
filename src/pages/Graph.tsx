@@ -27,7 +27,7 @@ type Props = {
   onFeedback?: (conceptId: string, verdict: Verdict) => void;
 };
 
-type CyStyle = NonNullable<cytoscape.CytoscapeOptions["style"]>;
+type CyStyle = cytoscape.StylesheetJsonBlock[];
 type Status = "good" | "review" | "low";
 
 /* ---------- sample data (replace with your API) ---------- */
@@ -232,13 +232,14 @@ function mindmap(nodes: cytoscape.NodeCollection) {
   const groups: Group[] = nodes
     .filter('[kind = "topic"]')
     .toArray()
-    .map((t) => {
+    .map((el) => {
+      const t = el as cytoscape.NodeSingular;
       const leaves = nodes
         .filter(
           (n) =>
             n.data("kind") === "concept" && n.data("topic") === t.data("topic"),
         )
-        .toArray();
+        .toArray() as cytoscape.NodeSingular[];
       const leavesH =
         leaves.reduce((s, n) => s + (n.data("h") as number), 0) +
         GAP_LEAF * Math.max(leaves.length - 1, 0);
@@ -315,7 +316,7 @@ const buildStyle = (
       "background-color": v("--kg-canvas"),
       "border-color": v("--kg-low"),
       "transition-property": "width, height",
-      "transition-duration": reduce ? "0s" : "0.3s",
+      "transition-duration": reduce ? 0 : 300,
       "overlay-opacity": 0,
     },
   },
