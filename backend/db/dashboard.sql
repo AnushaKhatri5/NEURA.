@@ -30,3 +30,10 @@ GROUP BY c.name
 HAVING count(*) >= 20
 ORDER BY percent_wrong DESC
 LIMIT 10;
+-- 4. Last 10 attempts for one student
+SELECT a.created_at, q.text AS question, a.is_correct, a.hints_used
+FROM attempt a
+JOIN question q ON q.id = a.question_id
+WHERE a.user_id = (SELECT id FROM users WHERE email = 'sim01@student.ku.edu.np')
+ORDER BY a.created_at DESC
+LIMIT 10;
