@@ -7,3 +7,15 @@ JOIN users u ON u.id = a.user_id
 WHERE u.email = 'sim01@student.ku.edu.np'
 GROUP BY day
 ORDER BY day;
+-- 2. Weakest concepts for one student (at least 3 attempts)
+SELECT c.name,
+       count(*) AS attempts,
+       round(100.0 * avg(a.is_correct::int), 1) AS percent_correct
+FROM attempt a
+JOIN question_concept qc ON qc.question_id = a.question_id
+JOIN concept c ON c.id = qc.concept_id
+WHERE a.user_id = (SELECT id FROM users WHERE email = 'sim01@student.ku.edu.np')
+GROUP BY c.name
+HAVING count(*) >= 3
+ORDER BY percent_correct
+LIMIT 5;
