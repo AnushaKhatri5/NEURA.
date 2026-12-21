@@ -85,4 +85,4 @@ def build_plan(concepts, mode, today, exam_date=None,
         sessions.append({"date": d, "concept_id": None, "concept": "Mock exam",
                          "duration_min": 90, "technique": "mock_exam",
                          "reason": "Timed practice on the highest-weight topics"})
-    return sessions
+    return sessions 
