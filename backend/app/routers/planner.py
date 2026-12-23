@@ -1,4 +1,3 @@
-# backend/app/routers/planner.py
 from datetime import date
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -12,7 +11,7 @@ router = APIRouter(prefix="/planner", tags=["planner"])
 class PlanRequest(BaseModel):
     user_id: int          # replace with the logged-in user later
     course_id: int
-    mode: str             # "exam" | "normal"
+    mode: str           
     exam_date: date | None = None
     minutes_per_day: int = 120
 
