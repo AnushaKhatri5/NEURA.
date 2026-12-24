@@ -6,3 +6,4 @@ from app.db.models.curriculum import (
     Course, Concept, ConceptRelation, Question, QuestionConcept, LearningResource,
     Attempt, MasteryState, MasteryHistory, RecommendationFeedback,
 )
+from app.db.models.invite import TeacherInvite

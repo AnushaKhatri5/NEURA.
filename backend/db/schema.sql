@@ -107,3 +107,26 @@ CREATE INDEX idx_qc_concept            ON question_concept(concept_id);
 CREATE INDEX idx_attempt_user_time     ON attempt(user_id, created_at);
 CREATE INDEX idx_mastery_hist_user     ON mastery_history(user_id, concept_id, created_at);
 CREATE INDEX idx_resource_concept      ON learning_resource(concept_id);
+CREATE TABLE study_plan (
+  id            SERIAL PRIMARY KEY,
+  user_id       INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id     INT NOT NULL REFERENCES course(id),
+  mode          VARCHAR(10) NOT NULL CHECK (mode IN ('exam','normal')),
+  exam_date     DATE,                       -- only for exam mode
+  minutes_per_day INT NOT NULL DEFAULT 120,
+  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE plan_session (
+  id              SERIAL PRIMARY KEY,
+  plan_id         INT NOT NULL REFERENCES study_plan(id) ON DELETE CASCADE,
+  concept_id      INT REFERENCES concept(id),   -- NULL for a mock exam
+  session_date    DATE NOT NULL,
+  duration_min    INT NOT NULL,
+  technique       VARCHAR(40) NOT NULL,
+  reason          TEXT,
+  status          VARCHAR(10) NOT NULL DEFAULT 'planned'
+                  CHECK (status IN ('planned','done','skipped')),
+  google_event_id TEXT                          -- filled after calendar sync
+);
