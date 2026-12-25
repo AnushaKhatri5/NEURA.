@@ -1,5 +1,7 @@
 CREATE TABLE users (
-  id            SERIAL PRIMARY KEY,
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  is_verified   BOOLEAN NOT NULL DEFAULT false,
+  google_sub    VARCHAR(64) UNIQUE,
   name          VARCHAR(100) NOT NULL,
   email         VARCHAR(255) NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
@@ -59,7 +61,7 @@ CREATE TABLE question_concept (
 
 CREATE TABLE attempt (
   id                 SERIAL PRIMARY KEY,
-  user_id            INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id            UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   question_id        INT NOT NULL REFERENCES question(id),
   is_correct         BOOLEAN NOT NULL,
   hints_used         SMALLINT NOT NULL DEFAULT 0,
@@ -68,7 +70,7 @@ CREATE TABLE attempt (
 );
 
 CREATE TABLE mastery_state (
-  user_id           INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id           UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   concept_id        INT NOT NULL REFERENCES concept(id) ON DELETE CASCADE,
   p_mastery         NUMERIC(5,4) NOT NULL DEFAULT 0.2 CHECK (p_mastery BETWEEN 0 AND 1),
   evidence_count    INT NOT NULL DEFAULT 0,
@@ -78,7 +80,7 @@ CREATE TABLE mastery_state (
 
 CREATE TABLE mastery_history (
   id         SERIAL PRIMARY KEY,
-  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   concept_id INT NOT NULL REFERENCES concept(id) ON DELETE CASCADE,
   p_mastery  NUMERIC(5,4) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -94,7 +96,7 @@ CREATE TABLE learning_resource (
 
 CREATE TABLE recommendation_feedback (
   id         SERIAL PRIMARY KEY,
-  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id    UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   concept_id INT NOT NULL REFERENCES concept(id) ON DELETE CASCADE,
   useful     BOOLEAN NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -109,7 +111,7 @@ CREATE INDEX idx_mastery_hist_user     ON mastery_history(user_id, concept_id, c
 CREATE INDEX idx_resource_concept      ON learning_resource(concept_id);
 CREATE TABLE study_plan (
   id            SERIAL PRIMARY KEY,
-  user_id       INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   course_id     INT NOT NULL REFERENCES course(id),
   mode          VARCHAR(10) NOT NULL CHECK (mode IN ('exam','normal')),
   exam_date     DATE,                       -- only for exam mode

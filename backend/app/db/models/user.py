@@ -1,7 +1,7 @@
 # app/db/models/user.py
 from datetime import datetime
 import uuid
-from sqlalchemy import String, Text, DateTime, func
+from sqlalchemy import String, Text, DateTime, func, false
 from sqlalchemy.orm import Mapped, mapped_column
 from app.db.session import Base
 
