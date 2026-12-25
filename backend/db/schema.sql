@@ -130,3 +130,10 @@ CREATE TABLE plan_session (
                   CHECK (status IN ('planned','done','skipped')),
   google_event_id TEXT                          -- filled after calendar sync
 );
+CREATE TABLE teacher_invites (
+  id         SERIAL PRIMARY KEY,
+  code_hash  VARCHAR(64) NOT NULL UNIQUE,
+  email      VARCHAR(255) NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  used_at    TIMESTAMPTZ
+);
