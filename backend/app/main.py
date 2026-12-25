@@ -26,3 +26,5 @@ from app.db.models import Concept
 @app.get("/health/concepts")
 def health_concepts(db: Session = Depends(get_db)):
     return [c.name for c in db.scalars(select(Concept).limit(5))]
+from app.routers import auth
+app.include_router(auth.router)
